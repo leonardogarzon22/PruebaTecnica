@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Pipeline AtlasFlow con Arquitectura Desacoplada (API + Worker Duradero)
+
+Resources:
+  DataLakeBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "country-intelligence-lake-${AWS::AccountId}-${AWS::Region}"
+
+  ApiStarterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: handler.api_starter_handler
+      Runtime: python3.13
+      Timeout: 30 
+      MemorySize: 128
+      Environment:
+        Variables:
+          WORKER_FUNCTION_NAME: !Ref AtlasFlowWorker
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: lambda:InvokeFunction
+              Resource: !Sub "${AtlasFlowWorker.Arn}:*"
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  AtlasFlowWorker:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: handler.durable_pipeline
+      Runtime: python3.13
+      Timeout: 900 
+      MemorySize: 256
+      AutoPublishAlias: live
+
+      DurableConfig:
+        ExecutionTimeout: 86400
+        RetentionPeriodInDays: 7      
+      
+      Environment:
+        Variables:
+          DATA_LAKE_BUCKET: !Ref DataLakeBucket
+          
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref DataLakeBucket
+
+        - Statement:
+            - Effect: Allow
+              Action:
+                - lambda:InvokeFunction
+                - lambda:GetFunctionConfiguration
+                - lambda:UpdateFunctionConfiguration
+                - lambda:CheckpointDurableExecution
+                - lambda:GetDurableExecutionState
+              Resource: "*"
+
+Outputs:
+  PipelineEndpointUrl:
+    Description: "URL pública para disparar la ejecución"
+    Value: !GetAtt ApiStarterFunctionUrl.FunctionUrl

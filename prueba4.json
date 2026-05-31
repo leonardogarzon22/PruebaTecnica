@@ -1,0 +1,12 @@
+{
+  "job_id": "PRUEBA-4",
+  "countries": [
+    {"country_code": "CO", "date_range": {"start_date": "2024-01-01", "end_date": "2024-01-05"}},
+    {"country_code": "PE", "date_range": {"start_date": "2024-01-01", "end_date": "2024-01-05"}},
+    {"country_code": "MX", "date_range": {"start_date": "2024-01-01", "end_date": "2024-01-05"}},
+    {"country_code": "CR", "date_range": {"start_date": "2024-01-01", "end_date": "2024-01-05"}},
+    {"country_code": "BR", "date_range": {"start_date": "2024-01-01", "end_date": "2024-01-05"}},
+    {"country_code": "AR", "date_range": {"start_date": "2024-01-01", "end_date": "2024-01-05"}}
+  ],
+  "report": {"format": ["json"]}
+}

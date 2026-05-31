@@ -1,0 +1,9 @@
+{
+  "job_id": "PRUEBA-1",
+  "countries": [
+    {"country_code": "CO", "date_range": {"start_date": "2024-01-15", "end_date": "2024-01-20"}},
+    {"country_code": "PE", "date_range": {"start_date": "2024-01-15", "end_date": "2024-01-20"}},
+    {"country_code": "MX", "date_range": {"start_date": "2024-01-15", "end_date": "2024-01-20"}}
+  ],
+  "report": {"format": ["json", "pdf"]}
+}
